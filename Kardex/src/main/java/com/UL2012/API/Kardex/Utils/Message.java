@@ -1,11 +1,13 @@
 package com.UL2012.API.Kardex.Utils;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import java.util.List;
-public class Message  {
+import java.util.Optional;
 
+public class Message  {
+    private HttpHeaders headers = new HttpHeaders();
     private String Cod_Msg;
     private String type;
     private String title;
@@ -13,6 +15,7 @@ public class Message  {
     private String Data;
     private boolean flag;
     private HttpStatus codeStatus;
+    private ResponseEntity<?> response;
     public Message() {
     }
     public Message(String cod_Msg, String type, String title, String message,String data,boolean flag) {
@@ -88,7 +91,7 @@ public class Message  {
         String data;
         HttpStatus CodeStatus=HttpStatus.BAD_REQUEST;
         data = details;
-        return new Message(Code_Msg,Title,Type,Msg,data,flag);
+        return new Message(Code_Msg,Type,Title,Msg,details,false);
     }
     public  Message Get_Error(String message, String details){
         String Code_Msg="ERR01";
@@ -96,7 +99,7 @@ public class Message  {
         String Type="ERROR";
         String Msg =message;
         HttpStatus CodeStatus=HttpStatus.INTERNAL_SERVER_ERROR;
-        return new Message(Code_Msg,Title,Type,Msg,details,false);
+        return new Message(Code_Msg,Type,Title,Msg,details,false);
     }
     public  Message Get_Success(String message, String details){
         String Code_Msg="SUC01";
@@ -141,10 +144,15 @@ public class Message  {
         System.out.println("[Description] :"+this.message);
         System.out.println("[Details] :"+this.Data);
     }
-    public ResponseEntity<Message> Get_Info(String title , String details,String data,HttpStatus HTTP)
-    {
-        return new ResponseEntity<>(new Message("INF01","INFO",title,details,data,true),HTTP);
+
+    public ResponseEntity configureResponse( Optional<?> body,int httStatus){
+        headers.setAccessControlAllowOrigin("*");
+        return ResponseEntity.status(httStatus).headers(headers)
+                .body((body.isPresent())? body: Get_Warning("No encontrado",
+                        "No se obtuvo el recurso solicitado",
+                        false));
     }
+
 }
 //get response message default
 

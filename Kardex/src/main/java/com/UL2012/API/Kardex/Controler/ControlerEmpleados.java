@@ -4,22 +4,19 @@ import com.UL2012.API.Kardex.Models.Entity.Empleados;
 import com.UL2012.API.Kardex.Service.INT_Empleados;
 import com.UL2012.API.Kardex.Utils.Formats;
 import com.UL2012.API.Kardex.Utils.Message;
+import com.UL2012.API.Kardex.config.Config_Response;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.xml.DefaultNamespaceHandlerResolver;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
-
-import java.time.DateTimeException;
-import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +27,8 @@ public class ControlerEmpleados {
     @Autowired
     private INT_Empleados Iemp;
     private final Formats formats= new Formats();
-    private final Message Response = new Message() ;
+    private final Message Response = new Message();
+    private Config_Response config = new Config_Response();
     HttpStatus  status = null;
     //METODOS-> ENDPOINTS
     @PostMapping("Empleados/Save")
@@ -65,7 +63,6 @@ public class ControlerEmpleados {
                         "Hubo un problema al procesar la solicitud,Exactamente : Hubo un error en el servicio"), HttpStatus.INTERNAL_SERVER_ERROR);
             }
 
-
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -75,8 +72,8 @@ public class ControlerEmpleados {
             @ApiResponse(responseCode = "200", description = "Lista todos los empleados existentes.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Empleados.class))),
     })
-    public Iterable<Empleados> Empleados(){
-        return Iemp.EMPLEADOS();
+    public ResponseEntity<?> Empleados(@RequestHeader Map<String,String> headers){
+        return config.Config_Response(headers,Iemp.EMPLEADOS());
     }
     @GetMapping("Empleados/{Emp}")
     @Operation(summary = "Consulta Empleado", description = "Buscar a un Empleado por su codigo personal.")

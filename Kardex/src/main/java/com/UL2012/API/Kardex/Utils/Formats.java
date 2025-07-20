@@ -14,7 +14,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 //clase para validar formatos y validaciones de parametros
 public class Formats {
 
-
     private static final Logger log = LoggerFactory.getLogger(Formats.class);
     private Message msg= new Message();
     public static boolean ValidateFormat(String expresion, String values){
@@ -98,6 +97,7 @@ public class Formats {
                 System.out.println("Header : "+k + " Presente ");
                 System.out.println("valor de header "+ k + ": "+obj);
                 flag.set(true);
+
             }else {
                 String msg ="Header : "+k +" no esta presente";
                 System.out.println(msg);
@@ -105,6 +105,11 @@ public class Formats {
             }
         });
         return flag.get();
+    }
+    public static Optional<?> validateBodyResponse (Optional<?> body){
+        return (body.isPresent())? body : Optional.of(new Message().
+                Get_Warning("No se encontro el recurso solicitado",
+                        "El servicio no obtuvo la respuesta esperada",false));
     }
 
 

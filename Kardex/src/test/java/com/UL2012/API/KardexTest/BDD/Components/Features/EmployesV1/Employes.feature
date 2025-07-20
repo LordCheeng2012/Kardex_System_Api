@@ -3,7 +3,6 @@ Feature: Validar funcionamineto del endpoint de empleados v1
 Yo como un usuario de la API Kardex quiero validar el listado de empleados de kardex v1
   Background:
     * call read('../../../../Utils/Config.feature@PathEmployes')
-    * def Endpoint = '/login'
     * header Content-Type = 'application/json'
     * def responses = read('classpath:com/UL2012/API/KardexTest/Resp/EmployesV1/Response.json')
 

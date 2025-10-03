@@ -88,10 +88,10 @@ public class Message  {
         String Title ="Inesperado";
         String Type="Warning";
         String Msg =message;
-        String data;
         HttpStatus CodeStatus=HttpStatus.BAD_REQUEST;
-        data = details;
-        return new Message(Code_Msg,Type,Title,Msg,details,false);
+        Message jsosMessage = new Message(Code_Msg,Type,Title,Msg,details,flag);
+        jsosMessage.setCodeStatus(CodeStatus);
+        return jsosMessage;
     }
     public  Message Get_Error(String message, String details){
         String Code_Msg="ERR01";
@@ -99,16 +99,19 @@ public class Message  {
         String Type="ERROR";
         String Msg =message;
         HttpStatus CodeStatus=HttpStatus.INTERNAL_SERVER_ERROR;
-        return new Message(Code_Msg,Type,Title,Msg,details,false);
+        Message jsosMessage = new Message(Code_Msg,Type,Title,Msg,details,flag);
+        jsosMessage.setCodeStatus(CodeStatus);
+        return jsosMessage;
     }
-    public  Message Get_Success(String message, String details){
+    public  Message Get_Success(String message, String details,boolean flag){
         String Code_Msg="SUC01";
         String Title ="Exito";
         String Type="Success";
         String Msg =message;
-        String data=details;
         HttpStatus CodeStatus=HttpStatus.OK;
-        return new Message(Code_Msg,Title,Type,Msg,data,true);
+        Message jsosMessage = new Message(Code_Msg,Type,Title,Msg,details,flag);
+        jsosMessage.setCodeStatus(CodeStatus);
+        return jsosMessage;
     }
     public static List<Message>  ResponseMessage(List<Object[]> data){
         List<Message> messages;

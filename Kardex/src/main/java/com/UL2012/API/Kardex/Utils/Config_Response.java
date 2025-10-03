@@ -1,14 +1,13 @@
-package com.UL2012.API.Kardex.config;
+package com.UL2012.API.Kardex.Utils;
 
-import com.UL2012.API.Kardex.Utils.Formats;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-
 import java.util.*;
 
 public class Config_Response<T> {
     private final HttpHeaders headers = new HttpHeaders();
-    private ResponseEntity response = null;
+    private ResponseEntity<?> response = null;
+    private int statusCode;
     private T body;
     public List<String> AllowAccessCodeOrigin = new ArrayList<>();
 
@@ -17,26 +16,23 @@ public class Config_Response<T> {
                 headers(headers)
                 .body(body);
     }
-    public ResponseEntity<?>  Config_Response(Map<String, Optional<Object>> headers,int htppstatus){
+    public ResponseEntity<?>  Config_Response(Map<String, String> headers,T body,int htppstatus){
         //configuracion de headers
         boolean isvalidHeaders = Formats.validateHeaders(headers);
         response = ResponseEntity.status((isvalidHeaders)? htppstatus:400).headers((isvalidHeaders)?
-         getHeaders():this.headers).build();
+         getHeaders():this.headers).body(body);
         return response;
     }
-    public ResponseEntity<?>  Config_Response(Map<String, String >headers,T body){
+
+    public ResponseEntity<?>  Config_Response(Map<String, String >headers, T body){
         //configuracion de headers response
-        Map<String , Optional<Object>> h_format = new HashMap<String, Optional<Object>>();
-        headers.forEach((k,v)-> {
-             h_format.put(k,Optional.of(v));
-        });
         setAllowAccessCodeOrigins("http://localhost:5173");
          validateOriginAllow(headers);
-         boolean isvalidHeaders = Formats.validateHeaders(h_format);
+         boolean isvalidHeaders = Formats.validateHeaders(headers);
         //configuracion de response
         Optional<?> resp = Formats.validateBodyResponse(Optional.of(body));
         //configuracion httpstatus
-        int httpstatus = (isvalidHeaders)? 200:400;
+        int httpstatus = (isvalidHeaders)? 200: 400;
         response = ResponseEntity.
                 status(httpstatus).
                 headers(getHeaders()).
@@ -74,6 +70,29 @@ public class Config_Response<T> {
 
 
 
+    }
+    public int getStatusCode() {
+        return statusCode;
+    }
+
+    public void setStatusCode(int statusCode) {
+        this.statusCode = statusCode;
+    }
+
+    public T getBody() {
+        return body;
+    }
+
+    public void setBody(T body) {
+        this.body = body;
+    }
+
+    public List<String> getAllowAccessCodeOrigin() {
+        return AllowAccessCodeOrigin;
+    }
+
+    public void setAllowAccessCodeOrigin(List<String> allowAccessCodeOrigin) {
+        AllowAccessCodeOrigin = allowAccessCodeOrigin;
     }
 
 

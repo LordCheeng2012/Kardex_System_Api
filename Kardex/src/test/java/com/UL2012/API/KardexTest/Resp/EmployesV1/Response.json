@@ -20,8 +20,8 @@
       "Cod": "#string"
     },
   "Created": {
-    "type": "Exito",
-    "title": "Success",
+    "type": "#regex (Exito|Success)",
+    "title": "#regex (Exito|Success)",
     "message": "#string",
     "flag": true,
     "codeStatus": "#ignore",

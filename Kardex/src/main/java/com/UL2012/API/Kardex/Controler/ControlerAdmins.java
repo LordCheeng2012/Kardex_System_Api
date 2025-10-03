@@ -1,6 +1,7 @@
 package com.UL2012.API.Kardex.Controler;
 import com.UL2012.API.Kardex.Models.DTO.LoginRequest;
 import com.UL2012.API.Kardex.Service.INT_Sessiones;
+import com.UL2012.API.Kardex.Utils.Config_Response;
 import com.UL2012.API.Kardex.Utils.Formats;
 import com.UL2012.API.Kardex.Utils.Message;
 import com.UL2012.API.Kardex.Service.INT_Admins;
@@ -14,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("UL2012/API/Kardex/V1/Admins")
 public class ControlerAdmins {
@@ -34,7 +37,7 @@ public class ControlerAdmins {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor.",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = Message.class)))
     })
-    public ResponseEntity<?> login(@RequestBody LoginRequest admin){
+    public ResponseEntity<?> login(@RequestHeader Map<String,String> headers, @RequestBody LoginRequest admin){
         HttpStatus status=null;
         List<Message> msg = null;
         if((admin.getUsername() == null ||admin.getUsername().isEmpty())
@@ -78,7 +81,7 @@ public class ControlerAdmins {
             }
     }
         assert status != null;
-        return new ResponseEntity<>(msg, status);
+        return new Config_Response<>().Config_Response(headers,msg,status.value());
     }
 
     @GetMapping("/logout")
@@ -91,7 +94,7 @@ public class ControlerAdmins {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Message.class)))
     })
-    public ResponseEntity<?> CloseSession(@RequestParam String id_asistency){
+    public ResponseEntity<?> CloseSession(@RequestHeader Map<String,String> headers,@RequestParam String id_asistency){
         System.out.println("Cerrando Sessión..");
         HttpStatus status = null;
         List<Message> msg = null;
@@ -127,7 +130,7 @@ public class ControlerAdmins {
                     "",true));
         }
 
-        return new ResponseEntity<>(msg, status);
+        return new Config_Response<>().Config_Response(headers,msg,status.value());
 
     }
 

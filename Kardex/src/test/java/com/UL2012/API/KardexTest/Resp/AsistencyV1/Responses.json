@@ -14,7 +14,7 @@
     "type": "#regex ^(Warning|ERROR)$",
     "message": "Formato invalido para el codigo de registro",
     "flag": false,
-    "codeStatus": null,
+    "codeStatus": "BAD_REQUEST",
     "data": "Parametro recibido es invalido",
     "cod_Msg": "WAR01"
   },
@@ -41,19 +41,19 @@
   "Updated": {
     "Ok": {
       "type": "#regex ^(INFO|Success|Exito)$",
-      "title": "#regex ^(Actualizar Asistencia|Success)$",
+      "title": "#regex ^(Actualizar Asistencia|Success|Exito)$",
       "message": "#string",
       "flag": true,
-      "codeStatus": null,
+      "codeStatus": "#string",
       "cod_Msg": "#regex ^(SUC01|INF01)$",
       "data": "#regex ^(El registro se ah actualizado correctamente|no data)$"
     },
     "BadRequest": {
       "type": "#regex ^(INFO|Warning|ERROR)$",
       "title": "#regex ^(Inesperado|Actualizar Asistencia|Headers Requeridos)$",
-      "message": "#regex ^(Limite de caracteres exedido para codigo o peticion|.*)$",
+      "message": "#regex ^(Limite de caracteres exedido para codigo o peticion|Fallo en el registro , no se detecto la petición|Fallo en el registro , no se detecto la petición o codigo)$",
       "flag": "#boolean",
-      "codeStatus": null,
+      "codeStatus": "#string",
       "data": "#string",
       "cod_Msg": "#regex ^(WAR02|WAR01|INF01|ERR01)$"
     }

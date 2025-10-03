@@ -4,6 +4,7 @@ import com.UL2012.API.Kardex.Models.Entity.Asitencia;
 import com.UL2012.API.Kardex.Utils.Formats;
 import com.UL2012.API.Kardex.Utils.Message;
 import com.UL2012.API.Kardex.Service.INT_Asitency;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.google.zxing.NotFoundException;
 import com.google.zxing.WriterException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,7 +33,6 @@ import java.util.Optional;
 public class ControlerAsistency {
     @Autowired
     private INT_Asitency IAsis;
-    private Message msg = new Message();
 
     @PostMapping("/Query")
     @Operation(
@@ -69,54 +69,8 @@ public class ControlerAsistency {
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = Message.class))
             )
     })
-    public ResponseEntity<?> BusquedaByQueryParams(@RequestBody AsistencyQueryDto AsistenciaQuery) {
-
-        Message msg=new Message();
-        //implementar la logica antes de mandar a query al dao
-        try {
-            List<Asitencia> asis=null;
-            int index=0;
-
-            //verificar si uno de los parametros son nulos
-            for (String param : AsistenciaQuery.getParams()) {
-                //se crea el get de obtener los parametros en el dto
-                // y se hace la validacion
-                if(param !=null){
-                    //si no son nulos el contador se incrementa indicando que la posicion actual
-                    //esta sin nul
-                    index++;
-                }else{
-                    //de lo contrario
-                    param="";
-                    //asigna un valor vacio en el indice actual
-                    AsistenciaQuery.getParams().set(index,param);
-                }
-            }
-            if(AsistenciaQuery.getFecha().isEmpty()){
-                AsistenciaQuery.setFecha(null);
-            }
-            //devuelve la lista de asistencias
-             asis=IAsis.BusquedaByQueryParams(AsistenciaQuery);
-            if(asis.isEmpty()){
-                msg.setCod_Msg("ERR02");
-                msg.setType("Warning");
-                msg.setTitle("No se encontraron registros");
-                msg.setMessage("No se encontraron registros con los parametros ingresados");
-                return new ResponseEntity<>(msg,HttpStatus.NOT_FOUND);
-            }
-            return  new ResponseEntity<>(asis, HttpStatus.OK);
-
-        } catch (Exception e) {
-            msg.setCod_Msg("ERR01");
-            msg.setType("Error");
-            msg.setTitle("Error en la peticion");
-            //msg.setMessage(e.getMessage());
-            msg.setMessage("Ocurrio un error en la petición , consulte con el administrador para mas detalles");
-            return new ResponseEntity<>(msg, HttpStatus.BAD_REQUEST);
-        }
-
-
-
+    public ResponseEntity<?> BusquedaByQueryParams(@RequestHeader() Map<String,String> headers,@RequestBody AsistencyQueryDto AsistenciaQuery) throws Exception {
+        return IAsis.BusquedaByQueryParams(headers,AsistenciaQuery);
     }
     @GetMapping("/Register/{asis}")
     @Operation(
@@ -153,21 +107,9 @@ public class ControlerAsistency {
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = Message.class))
             )
     })
-    public ResponseEntity<?> RegisterAsistency(@PathVariable("asis") String asis){
-        HttpStatus codeStatus = HttpStatus.CONFLICT;
-        ResponseEntity<?> response;
-        if(Formats.ValidateFormat("^[A-Z]{3}[0-9]{3}$",asis)){
-            //si es verdadero ejecutar la insercion
-            Message fs= IAsis.RegisterAsistency(asis);
-            msg=fs;
-            codeStatus=msg.getCodeStatus();
-            response= new ResponseEntity<>(msg,codeStatus);
-            return response;
-        }
-        codeStatus = HttpStatus.BAD_REQUEST;
-        return new ResponseEntity<>(msg.Get_Warning("Formato invalido para el codigo de registro",
-                "Parametro recibido es invalido",false),codeStatus);
-
+    public ResponseEntity<?> RegisterAsistency(@RequestHeader() Map<String,String> headers,@PathVariable("asis") String asis){
+        System.out.println("method");
+        return IAsis.RegisterAsistency(headers,asis);
     }
     @GetMapping("/Register/QRCode")
     @Operation(
@@ -230,70 +172,8 @@ public class ControlerAsistency {
             )
     })
     public ResponseEntity<?> UpdateAsistency(
-            @Parameter(
-                description = "Código de la asistencia. Formato requerido: ^[A-Z]{3}[0-9]{11}$. No debe estar vacío.",
-                example = "ABC12345678901",
-                required = true
-            ) @RequestHeader("code") Optional<Object> code,
-            @Parameter(
-                description = "Tipo de marcado de asistencia. Valores permitidos: [Break] (salida de almuerzo), [RetBreak] (retorno de merienda), [Exit] (salida).",
-                example = "Break",
-                required = true
-            ) @RequestHeader("Peticion") Optional<Object> Pet) {
-        HttpStatus http = HttpStatus.INTERNAL_SERVER_ERROR;
-        Optional<Message> response = Optional.empty();
-        String mensaje="";
-        try {
-        if(Formats.validateHeaders(Map.of("CODE",code,"Peticion",Pet))) {
-            System.out.println("headers presentes");
-            String CODE = (String) code.get();
-            String PETICION = (String) Pet.get();
-            if (!(CODE.length() >= 10) || !(PETICION.length() >= 10)) {
-                switch (PETICION) {
-                    case "Break":
-                        mensaje = "Time of the Break";
-                        System.out.println(mensaje);
-                        response= IAsis.UpdateAsistency(CODE, PETICION);
-                        http = response.get().isFlag()? HttpStatus.OK:HttpStatus.BAD_REQUEST;
-                        break;
-                    case "RetBreak":
-                        mensaje = "Return Break";
-                        System.out.println("Return Break");
-                        response= IAsis.UpdateAsistency(CODE, PETICION);
-                        http = response.get().isFlag()? HttpStatus.OK:HttpStatus.BAD_REQUEST;
-                        break;
-                    case "Exit":
-                        mensaje = "Time of the Exit";
-                        System.out.println(mensaje);
-                        response= IAsis.UpdateAsistency(CODE, PETICION);
-                        http = response.get().isFlag()? HttpStatus.OK:HttpStatus.BAD_REQUEST;
-                        break;
-                    default:
-                        mensaje = "Fallo en el registro , no se detecto la petición";
-                        http = HttpStatus.BAD_REQUEST;
-                        response = Optional.of(msg.Get_Warning(mensaje,"no se detecto la peticion requerida",false)) ;
-                        break;
-                }
-            } else {
-                mensaje = "Limite de caracteres exedido para codigo o peticion";
-                http = HttpStatus.BAD_REQUEST;
-                response = Optional.of(msg.Get_Error(mensaje,"Parametros [CODIGO Y PETICION] deben cumplir con la validacion de - maximo 10 minimo 10"));
-            }
-            msg.setCod_Msg("WAR02");
-            msg.setTitle("Actualizar Asistencia");
-            msg.setType("Warning");
-            msg.setMessage(mensaje);
-            msg.setData("Ocurrio un error");
-
-        }else {
-            System.out.println("Headers no presentes");
-        }
-        } catch (NullPointerException e) {
-            return new ResponseEntity<>(msg.Get_Warning("Headers Requeridos",e.getMessage(),false),HttpStatus.BAD_REQUEST);
-        } catch (Exception e) {
-            return new ResponseEntity<>(msg.Get_Error("Error Inesperado","Ocurrio un error no controlado"),HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        return new ResponseEntity<>(response.get(),http);
+            @RequestHeader() Map<String,String> headers) throws NotFoundException, IOException, WriterException {
+        return IAsis.UpdateAsistency(headers);
     }
 
 }

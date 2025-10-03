@@ -34,7 +34,7 @@
     |Valor|razon|response|
     |'br?lñ'|Formato invalido|Fallo en el registro , no se detecto la petición|
     |'BreakkkkKKKKK'|Numero de caracteres excedido|Limite de caracteres exedido para codigo o peticion|
-    |''|Vacio|Fallo en el registro , no se detecto la petición|
+    |''|Vacio|Fallo en el registro , no se detecto la petición o codigo|
 
   @componente @regresion @smoke_Test @test_18
     Scenario:Validar aucencia de headers requeridos como : Peticion
@@ -43,7 +43,7 @@
       When method GET
       Then status 400
       And match response == responses.Updated.BadRequest
-      And match response.data == "Header : Peticion no esta presente"
+      And match response.data == "Header :peticion no esta presente"
 
 @componente @regresion @smoke_Test @test_18
   Scenario:Validar aucencia de headers requeridos como : CODE
@@ -52,6 +52,6 @@
     When method GET
     Then status 400
     And match response == responses.Updated.BadRequest
-    And match response.data == "Header : CODE no esta presente"
+    And match response.data == "Header :code no esta presente"
 
 

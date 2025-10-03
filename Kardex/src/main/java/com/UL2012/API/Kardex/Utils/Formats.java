@@ -2,14 +2,15 @@ package com.UL2012.API.Kardex.Utils;
 import com.UL2012.API.Kardex.Models.Entity.Empleados;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 //clase para validar formatos y validaciones de parametros
 public class Formats {
@@ -87,23 +88,52 @@ public class Formats {
                return new Message().Get_Warning(mensaje,"Error de validación",flag);
            }
        }
-        return new Message().Get_Success(mensaje,"Validacion Exitosa");
+        return new Message().Get_Success(mensaje,"Validacion Exitosa",true);
     }
-    public static boolean validateHeaders(Map<String, Optional<Object>> headers) throws NullPointerException{
+    public static boolean validateHeaders(Map<String, String > headers) throws NullPointerException{
         AtomicBoolean flag = new AtomicBoolean(false);
         headers.forEach((k,v)->{
-            if (v.isPresent()){
-                Object obj = v.orElse("valor defecto");
-                System.out.println("Header : "+k + " Presente ");
-                System.out.println("valor de header "+ k + ": "+obj);
-                flag.set(true);
-
-            }else {
+            String key = Optional.of(k).orElse("");
+            String value = Optional.of(v).orElse("");
+            if (key.isEmpty()||value.isEmpty()){
                 String msg ="Header : "+k +" no esta presente";
                 System.out.println(msg);
                 throw  new NullPointerException(msg);
+            }else {
+                System.out.println("Header : "+k + " Presente ");
+                System.out.println("valor de header "+ k + ": "+ v);
+                flag.set(true);
             }
         });
+        return flag.get();
+    }
+    public static boolean validateHeaders(Map<String, String > headers, List<String> EvalHeadersPresent ) throws NullPointerException{
+        AtomicBoolean flag = new AtomicBoolean(true);
+        AtomicReference<String> Notfound = new AtomicReference<>();
+        headers.forEach((k,v)->{
+            String key = Optional.of(k).orElse("");
+            String value = Optional.of(v).orElse("");
+            if (key.isEmpty()||value.isEmpty()){
+                String msg ="Header : "+k +" no esta presente";
+                System.out.println(msg);
+                throw  new NullPointerException(msg);
+            }else {
+                System.out.println("Header : "+k + " Presente ");
+                System.out.println("valor de header "+ k + ": "+ v);
+                flag.set(true);
+            }
+        });
+        EvalHeadersPresent.forEach(I->{
+            if(!(headers.containsKey(I))){
+                Notfound.set("Header :"+ I +" no esta presente");
+                System.out.println( "No se econtro : " +I);
+                flag.set(false);
+            }
+        });
+        if (!flag.get()){
+            System.out.println(Notfound.get());
+            throw new NullPointerException(Notfound.get());
+        }
         return flag.get();
     }
     public static Optional<?> validateBodyResponse (Optional<?> body){
